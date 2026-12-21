@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lead desk</title>
+<meta name="claude:search" content="A personal lead capture and automation app. Add leads from a form or paste an email or message and let Claude fill in the details; if-then automation rules tag, score, move and schedule follow-ups for each lead. Leads move through a pipeline board from New to Won or Lost, with a follow-up queue, AI-drafted follow-up emails and CSV export. A public Google Form can feed new leads in through its responses sheet. Like a mini CRM with workflow automation, in white, black and vermilion.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Sofia+Sans+Condensed:wght@800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#120d0b);--ink:light-dark(#111,#f4efe9);--mute:light-dark(#5c5c5c,#b3a9a2);--line:light-dark(#e2e0dc,#33291f);--card:light-dark(#f4f3f1,#1d1613);--band:light-dark(#111,#000);--acc:#ff4a1c;--accink:#fff;--soft:light-dark(#ffe6de,#3a1a10)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.05;margin:0}
+h2{font-size:28px;margin-bottom:12px}
+h3{font-size:20px}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--band);color:#fff;padding-bottom:0!important}
+header .top{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:flex-end;justify-content:space-between}
+header h1{font-size:clamp(40px,6vw,52px)}
+header p{margin:4px 0 0;color:#cfcac5;max-width:60ch}
+.stats{display:flex;flex-wrap:wrap;gap:8px 28px}
+.stat b{display:block;font:800 36px/1 "Sofia Sans Condensed",sans-serif}
+.stat span{font-size:14px;color:#cfcac5}
+.stat.hot b{color:var(--acc)}
+.strip{display:flex;margin-top:24px;height:46px;margin-inline:calc(-1*max(4vw,16px))}
+.strip div{background:var(--acc);color:var(--accink);font-size:13px;padding:6px 10px;white-space:nowrap;overflow:hidden;border-right:2px solid var(--band);transition:flex-grow .3s}
+.strip div:nth-child(2){background:#ff6a42}.strip div:nth-child(3){background:#ff8c6b}.strip div:nth-child(4){background:#ffae96;color:#111}.strip div:nth-child(5){background:#fff;color:#111}.strip div:nth-child(6){background:#5a5450}
+.strip div b{display:block;font-size:15px}
+.banner{background:var(--soft);color:var(--ink);padding:10px 16px;font-size:15px;text-align:center}
+.banner[hidden]{display:none}
+main .grid{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:960px){main .grid{grid-template-columns:minmax(0,340px) minmax(0,1fr)}}
+form{display:grid;gap:10px}
+label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+input,select,textarea,button{font:inherit;font-size:16px}
+input,select,textarea{width:100%;padding:10px 12px;min-height:44px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+textarea{min-height:80px;resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,.card:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.two{display:grid;gap:10px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+button{min-height:44px;padding:8px 16px;border-radius:8px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;font-weight:600}
+button.go{background:var(--acc);border-color:var(--acc);color:var(--accink)}
+button.sm{min-height:36px;padding:4px 10px;font-size:14px}
+button:disabled{opacity:.5;cursor:default}
+.paste{border:1.5px dashed var(--line);border-radius:10px;padding:12px;display:grid;gap:8px;margin-bottom:14px}
+.paste[hidden]{display:none}
+.paste p{margin:0;font-size:14px;color:var(--mute)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.tools input{flex:1 1 200px;width:auto}
+.board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(220px,1fr);gap:12px;overflow-x:auto;padding-bottom:8px;scroll-snap-type:x proximity}
+.col{background:var(--card);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px;min-height:180px;scroll-snap-align:start}
+.col header,.colh{display:flex;justify-content:space-between;align-items:baseline;gap:6px;background:none;color:var(--ink);padding:2px 2px 4px}
+.colh h3{font-size:19px}
+.colh span{font-size:13px;color:var(--mute)}
+.card{background:var(--bg);border:1.5px solid var(--line);border-radius:8px;padding:10px;text-align:left;display:grid;gap:4px;cursor:pointer;font-weight:400;min-height:0;width:100%}
+.card:hover{border-color:var(--ink)}
+.card .n{font-weight:600;overflow-wrap:anywhere}
+.card .m{font-size:14px;color:var(--mute);overflow-wrap:anywhere}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chip{font-size:13px;padding:1px 8px;border-radius:99px;background:var(--card);border:1px solid var(--line)}
+.chip.hot{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+.chip.due{border-color:var(--acc);color:var(--acc);font-weight:600}
+.empty{font-size:14px;color:var(--mute);padding:8px 2px}
+.lower{border-top:1.5px solid var(--line)}
+.lgrid{display:grid;gap:32px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:960px){.lgrid{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)}}
+.due{display:grid;gap:8px}
+.drow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:8px;background:var(--card)}
+.drow .who{flex:1 1 160px}
+.drow .who b{display:block}
+.drow .who span{font-size:14px;color:var(--mute)}
+.drow.late{background:var(--soft)}
+.rules{display:grid;gap:8px}
+.rule{display:grid;gap:6px;grid-template-columns:auto minmax(0,1fr);align-items:start;padding:10px;border-radius:8px;background:var(--card)}
+.rule .f{display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+.rule .f input,.rule .f select{min-height:40px;padding:6px 8px;font-size:16px}
+.rule .nm{grid-column:1/-1;display:flex;gap:8px;align-items:center}
+.rule .nm input{font-weight:600}
+.rule .w{font-size:13px;color:var(--mute);align-self:center}
+.rule.off{opacity:.55}
+.sw{width:22px;height:22px;min-height:0;accent-color:var(--acc);margin:10px 4px 0}
+.wf{margin-top:36px}
+.wfst{padding:10px 12px;border-radius:8px;background:var(--card);margin-bottom:10px;font-size:15px}
+.wfst.err{background:var(--soft)}
+.btnl{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:8px;border:1.5px solid var(--ink);color:var(--ink);text-decoration:none;font-weight:600}
+details{margin-top:14px;border-top:1.5px solid var(--line);padding-top:10px}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+details ol{padding-left:20px;display:grid;gap:8px}details ul{padding-left:18px;margin-top:6px}
+.hint{font-size:14px;color:var(--mute);margin:0 0 12px}
+dialog{border:0;border-radius:14px;padding:0;width:min(640px,calc(100% - 24px));max-height:calc(100% - 24px);background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgb(0 0 0/.55)}
+.dl{padding:20px;display:grid;gap:12px}
+.dl .hd{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.dl h2{margin:0;overflow-wrap:anywhere}
+.log{font-size:14px;color:var(--mute);margin:0;padding-left:18px;max-height:150px;overflow:auto}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.draft{display:grid;gap:8px}
+.draft[hidden]{display:none}
+.draft textarea{min-height:180px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--band);color:#fff;padding:8px 8px 8px 16px;border-radius:10px;display:flex;gap:12px;align-items:center;max-width:calc(100% - 24px);z-index:9}
+#toast[hidden]{display:none}
+#toast button{color:#fff;border-color:#fff}
+footer{font-size:14px;color:var(--mute)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <div class="top">
+   <div><h1>Lead desk</h1><p>Capture a lead, let your rules tag, score and schedule it, then work the follow-ups.</p></div>
+   <div class="stats" id="stats"></div>
+  </div>
+  <div class="strip" id="strip" aria-label="Leads by stage"></div>
+ </div>
+</header>
+<div class="banner" id="banner" hidden></div>
+
+<main class="band">
+ <div class="wrap grid">
+  <section aria-labelledby="h-cap">
+   <h2 id="h-cap">New lead</h2>
+   <div class="paste" id="pastebox" hidden>
+    <p>Paste an email, DM or call notes and Claude fills in the form.</p>
+    <textarea id="c-paste" placeholder="Hi, I'm Maya from Brightline Dental. We need a CRM set up for 3 front-desk staff, budget around $6k…"></textarea>
+    <button type="button" id="fillbtn">Fill from text</button>
+   </div>
+   <form id="capture" autocomplete="off">
+    <label>Name *<input id="c-name" required></label>
+    <div class="two">
+     <label>Email<input id="c-email" type="email"></label>
+     <label>Phone<input id="c-phone" type="tel"></label>
+    </div>
+    <label>Company<input id="c-company"></label>
+    <div class="two">
+     <label>Source<select id="c-source"></select></label>
+     <label>Budget ($)<input id="c-budget" type="number" min="0" step="100" inputmode="numeric"></label>
+    </div>
+    <label>What they need<input id="c-service" placeholder="e.g. HubSpot setup, Zapier automations"></label>
+    <label>Notes<textarea id="c-notes"></textarea></label>
+    <button class="go" type="submit">Capture lead and run automations</button>
+   </form>
+  </section>
+
+  <section aria-labelledby="h-pipe">
+   <h2 id="h-pipe">Pipeline</h2>
+   <div class="tools">
+    <input id="q" type="search" placeholder="Search name, company, tag…" aria-label="Search leads">
+    <button type="button" id="exportbtn">Export CSV</button>
+   </div>
+   <div class="board" id="board"></div>
+  </section>
+ </div>
+</main>
+
+<section class="band lower">
+ <div class="wrap lgrid">
+  <div>
+   <h2>Follow-ups due</h2>
+   <p class="hint">Leads whose follow-up date is today or earlier. Won and lost leads drop off.</p>
+   <div class="due" id="due"></div>
+   <div class="wf">
+    <h2>Web form</h2>
+    <p class="hint">The public fills in a Google Form. Responses land in its Google Sheet, and Lead desk imports new ones, tags them <b>web form</b> and runs your automations. It checks when you open this page, every 5 minutes while it is open, and when you click Check now.</p>
+    <div id="wf-status" class="wfst">Connecting…</div>
+    <form id="wf-form" class="tools">
+     <input id="wf-url" placeholder="Paste the form's responses Google Sheet link" aria-label="Responses sheet link">
+     <button type="submit">Connect sheet</button>
+    </form>
+    <div class="row"><button type="button" class="go" id="wf-check" disabled>Check now</button><a id="wf-open" class="btnl" href="#" hidden target="_blank" rel="noopener">Open sheet</a></div>
+    <details>
+     <summary>Set up the Google Form (about 5 minutes)</summary>
+     <ol>
+      <li>Go to forms.google.com and click <b>Blank form</b>. Give it a title such as “Work with me”.</li>
+      <li>Add these questions. Keep the key words in each title, because Lead desk matches columns by them:
+       <ul>
+        <li><b>Your name</b>: Short answer, required</li>
+        <li><b>Email</b>: Short answer, then ⋮ → Response validation → Text → Email</li>
+        <li><b>Phone</b>: Short answer</li>
+        <li><b>Company</b>: Short answer</li>
+        <li><b>What do you need help with?</b>: Paragraph</li>
+        <li><b>Approximate budget (USD)</b>: Short answer, then ⋮ → Response validation → Number</li>
+        <li><b>How did you hear about me?</b>: Multiple choice with Website, Referral, Social media, Ads, Event, Other</li>
+        <li><b>Anything else?</b>: Paragraph</li>
+       </ul></li>
+      <li>Open the <b>Responses</b> tab → <b>Link to Sheets</b> → <b>Create a new spreadsheet</b> → <b>Create</b>.</li>
+      <li>In the sheet that opens, copy the link from the address bar, paste it above and click <b>Connect sheet</b>.</li>
+      <li>Back in the form, click <b>Send</b> → the link icon → <b>Shorten URL</b> → <b>Copy</b>. Put that link on your website, social bios and email signature.</li>
+      <li>Test it: submit the form yourself, then click <b>Check now</b>. Your test lead appears in the New column.</li>
+     </ol>
+    </details>
+   </div>
+  </div>
+  <div>
+   <h2>Automations</h2>
+   <p class="hint">When a lead is created or changes stage, each rule that is on checks its condition, in order, and runs its action. Changes save as you make them.</p>
+   <div class="rules" id="rules"></div>
+   <div class="row" style="margin-top:10px">
+    <button type="button" id="addrule">Add rule</button>
+    <button type="button" id="starter" hidden>Add starter rules</button>
+   </div>
+  </div>
+ </div>
+</section>
+
+<footer class="band"><div class="wrap">Your leads are private to you. Claude features use your Claude usage.</div></footer>
+
+<dialog id="dlg" aria-labelledby="d-title">
+ <form class="dl" id="dform" method="dialog">
+  <div class="hd"><h2 id="d-title">Lead</h2><button type="button" class="sm" id="d-close">Close</button></div>
+  <div class="two">
+   <label>Name<input id="d-name" required></label>
+   <label>Company<input id="d-company"></label>
+   <label>Email<input id="d-email" type="email"></label>
+   <label>Phone<input id="d-phone" type="tel"></label>
+   <label>Stage<select id="d-stage"></select></label>
+   <label>Source<select id="d-source"></select></label>
+   <label>Budget ($)<input id="d-budget" type="number" min="0" step="100"></label>
+   <label>Score<input id="d-score" type="number" step="1"></label>
+   <label>Follow-up date<input id="d-follow" type="date"></label>
+   <label>Tags (comma separated)<input id="d-tags"></label>
+  </div>
+  <label>What they need<input id="d-service"></label>
+  <label>Notes<textarea id="d-notes"></textarea></label>
+  <div class="row">
+   <button type="submit" class="go" id="d-save">Save</button>
+   <button type="button" id="d-draftbtn" hidden>Draft follow-up email</button>
+   <button type="button" id="d-rerun">Re-run automations</button>
+   <button type="button" id="d-del">Delete</button>
+  </div>
+  <div class="draft" id="d-draft" hidden>
+   <textarea id="d-draftout" aria-label="Draft email"></textarea>
+   <div class="row"><button type="button" class="sm" id="d-copy">Copy email</button></div>
+  </div>
+  <h3>Activity</h3>
+  <ul class="log" id="d-log"></ul>
+ </form>
+</dialog>
+
+<div id="toast" role="status" hidden><span id="tmsg"></span><button type="button" class="sm" id="tundo" hidden>Undo</button></div>
+
+<script>
+{
+const STAGES=['New','Contacted','Qualified','Proposal','Won','Lost'];
+const SOURCES=['Website','Referral','Social media','Ads','Event','Cold outreach','Other'];
+const FIELDS=[['any','Any text'],['channel','Captured via'],['source','Source'],['budget','Budget'],['service','What they need'],['company','Company'],['email','Email'],['phone','Phone'],['notes','Notes'],['stage','Stage'],['score','Score']];
+const OPS=[['equals','is'],['contains','contains'],['gt','is more than'],['lt','is less than'],['filled','is filled in'],['empty','is empty']];
+const ACTS=[['tag','Add tag'],['stage','Move to stage'],['score','Add to score'],['followup','Follow up in (days)']];
+const TRIG=[['created','Lead created'],['stage','Stage changed']];
+const STARTER=[
+ {name:'Big budget is hot',trigger:'created',field:'budget',op:'gt',value:'5000',action:'tag',arg:'hot'},
+ {name:'Big budget scores +30',trigger:'created',field:'budget',op:'gt',value:'5000',action:'score',arg:'30'},
+ {name:'Referrals score +20',trigger:'created',field:'source',op:'equals',value:'Referral',action:'score',arg:'20'},
+ {name:'Call back within a day',trigger:'created',field:'any',op:'filled',value:'',action:'followup',arg:'1'},
+ {name:'Flag missing phone',trigger:'created',field:'phone',op:'empty',value:'',action:'tag',arg:'needs phone'},
+ {name:'Chase proposals in 3 days',trigger:'stage',field:'stage',op:'equals',value:'Proposal',action:'followup',arg:'3'},
+ {name:'Won leads become clients',trigger:'stage',field:'stage',op:'equals',value:'Won',action:'tag',arg:'client'}
+];
+const S={leads:[],rules:[],gotLeads:false,gotRules:false,open:null};
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>ymd(new Date());
+const addDays=n=>{const d=new Date();d.setDate(d.getDate()+(+n||0));return ymd(d)};
+const nice=s=>{if(!s)return'';const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{month:'short',day:'numeric'})};
+const money=n=>n?'$'+Number(n).toLocaleString():'';
+const uid=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
+const opts=(list,sel)=>list.map(o=>{const[v,t]=Array.isArray(o)?o:[o,o];return`<option value="${esc(v)}"${v===sel?' selected':''}>${esc(t)}</option>`}).join('');
+
+let db=null,sample=null,dl=null,mode='connecting';
+const pend=new Map();
+function put(col,obj){
+ if(!db){if(mode==='connecting')pend.set(col+'/'+obj.id,obj);return}
+ const p=col+'/'+obj.id;
+ pend.set(p,(pend.get(p)||Promise.resolve()).then(()=>db.doc(p).set(obj)).catch(e=>toast('Could not save: '+(e.message||e))));
+}
+function del(col,id){if(db)db.doc(col+'/'+id).delete().catch(e=>toast('Could not delete: '+(e.message||e)))}
+function upsert(list,obj){const i=list.findIndex(x=>x.id===obj.id);if(i<0)list.push(obj);else list[i]=obj}
+function saveLead(l){upsert(S.leads,l);put('leads',l);render()}
+function saveRule(r){upsert(S.rules,r);put('automations',r)}
+
+/* automation engine */
+function cond(r,l){
+ const raw=r.field==='any'?[l.name,l.email,l.phone,l.company,l.service,l.source,l.notes].join(' ').trim():l[r.field];
+ const s=String(raw??'').toLowerCase().trim(),x=String(r.value??'').toLowerCase().trim();
+ switch(r.op){
+  case'equals':return s===x;
+  case'contains':return x!==''&&s.includes(x);
+  case'gt':return raw!==''&&raw!=null&&+raw>+r.value;
+  case'lt':return raw!==''&&raw!=null&&+raw<+r.value;
+  case'filled':return s!=='';
+  case'empty':return s==='';
+ }
+ return false;
+}
+function run(l,trigger){
+ const rs=S.rules.filter(r=>r.on!==false&&r.trigger===trigger).sort((a,b)=>(a.order||0)-(b.order||0));
+ for(const r of rs){
+  if(!cond(r,l))continue;
+  const a=String(r.arg??'').trim();let did='';
+  if(r.action==='tag'&&a){if(!l.tags.includes(a)){l.tags.push(a);did='tagged “'+a+'”'}}
+  else if(r.action==='stage'&&STAGES.includes(a)&&l.stage!==a){l.stage=a;did='moved to '+a}
+  else if(r.action==='score'&&a){l.score=(+l.score||0)+(+a||0);did='score '+(+a>=0?'+':'')+(+a||0)}
+  else if(r.action==='followup'){l.followUp=addDays(a);did='follow-up set for '+nice(l.followUp)}
+  if(did)l.log.push({t:Date.now(),m:'Automation “'+(r.name||'Untitled')+'”: '+did});
+ }
+ return l;
+}
+function setStage(l,st){
+ if(l.stage===st)return l;
+ l.log.push({t:Date.now(),m:'Stage: '+l.stage+' → '+st});
+ l.stage=st;return run(l,'stage');
+}
+const copyLead=l=>JSON.parse(JSON.stringify(l));
+
+/* rendering */
+function render(){renderStats();renderBoard();renderDue()}
+const isOpen=l=>l.stage!=='Won'&&l.stage!=='Lost';
+const isDue=l=>isOpen(l)&&l.followUp&&l.followUp<=today();
+function renderStats(){
+ const open=S.leads.filter(isOpen),due=S.leads.filter(isDue),won=S.leads.filter(l=>l.stage==='Won');
+ const pipe=open.reduce((s,l)=>s+(+l.budget||0),0);
+ $('stats').innerHTML=[['Open leads',open.length],['Due now',due.length,due.length?'hot':''],['Open pipeline',money(pipe)||'$0'],['Won',money(won.reduce((s,l)=>s+(+l.budget||0),0))||won.length]]
+  .map(([k,v,c])=>`<div class="stat ${c||''}"><b>${esc(v)}</b><span>${k}</span></div>`).join('');
+ const n=STAGES.map(s=>S.leads.filter(l=>l.stage===s).length);
+ $('strip').innerHTML=STAGES.map((s,i)=>`<div style="flex-grow:${n[i]||0.35}" title="${s}: ${n[i]}"><b>${n[i]}</b>${s}</div>`).join('');
+}
+function match(l,q){return !q||[l.name,l.company,l.email,l.service,l.source,l.notes,...(l.tags||[])].join(' ').toLowerCase().includes(q)}
+function card(l){
+ const due=isDue(l);
+ return`<button type="button" class="card" data-id="${esc(l.id)}">
+ <span class="n">${esc(l.name)}</span>
+ ${l.company||l.service?`<span class="m">${esc([l.company,l.service].filter(Boolean).join(' · '))}</span>`:''}
+ <span class="chips">${l.budget?`<span class="chip">${esc(money(l.budget))}</span>`:''}${l.score?`<span class="chip">Score ${esc(l.score)}</span>`:''}${(l.tags||[]).map(t=>`<span class="chip${t==='hot'?' hot':''}">${esc(t)}</span>`).join('')}${l.followUp&&isOpen(l)?`<span class="chip${due?' due':''}">Follow up ${esc(nice(l.followUp))}</span>`:''}</span>
+ </button>`;
+}
+function renderBoard(){
+ const q=$('q').value.trim().toLowerCase();
+ const loading=!S.gotLeads&&mode==='connecting'&&!S.leads.length;
+ $('board').innerHTML=STAGES.map(s=>{
+  const ls=S.leads.filter(l=>l.stage===s&&match(l,q)).sort((a,b)=>(b.score||0)-(a.score||0)||b.created-a.created);
+  const tot=ls.reduce((t,l)=>t+(+l.budget||0),0);
+  return`<div class="col"><div class="colh"><h3>${s}</h3><span>${ls.length}${tot?' · '+money(tot):''}</span></div>${ls.map(card).join('')||`<div class="empty">${loading?'Loading…':s==='New'&&!S.leads.length?'Your first captured lead lands here.':'None'}</div>`}</div>`;
+ }).join('');
+}
+function renderDue(){
+ const ls=S.leads.filter(isDue).sort((a,b)=>a.followUp.localeCompare(b.followUp)||(b.score||0)-(a.score||0));
+ const t=today();
+ $('due').innerHTML=ls.map(l=>`<div class="drow${l.followUp<t?' late':''}"><div class="who"><b>${esc(l.name)}</b><span>${esc(l.stage)} · ${l.followUp<t?'overdue since '+esc(nice(l.followUp)):'due today'}${l.phone?' · '+esc(l.phone):l.email?' · '+esc(l.email):''}</span></div>
+ <div class="row"><button type="button" class="sm" data-open="${esc(l.id)}">Open</button><button type="button" class="sm go" data-done="${esc(l.id)}">Done, next in 3 days</button></div></div>`).join('')
+  ||`<div class="empty">${S.leads.length?'Nothing due. Nice.':'Follow-ups set by your automations show up here.'}</div>`;
+}
+function renderRules(){
+ const rs=[...S.rules].sort((a,b)=>(a.order||0)-(b.order||0));
+ $('starter').hidden=!(S.gotRules||mode==='local')||rs.length>0;
+ $('rules').innerHTML=rs.map(r=>{
+  const noVal=r.op==='filled'||r.op==='empty';
+  const argF=r.action==='stage'?`<select data-k="arg" aria-label="Stage">${opts(STAGES,r.arg)}</select>`:`<input data-k="arg" value="${esc(r.arg)}" aria-label="Action value" ${r.action==='tag'?'':'type="number"'} placeholder="${r.action==='tag'?'tag name':'number'}">`;
+  return`<div class="rule${r.on===false?' off':''}" data-r="${esc(r.id)}">
+  <input type="checkbox" class="sw" data-k="on" ${r.on!==false?'checked':''} aria-label="Rule on">
+  <div class="f">
+   <div class="nm"><input data-k="name" value="${esc(r.name)}" aria-label="Rule name" placeholder="Rule name"><button type="button" class="sm" data-rdel="${esc(r.id)}" aria-label="Delete rule">Delete</button></div>
+   <select data-k="trigger" aria-label="When">${opts(TRIG,r.trigger)}</select>
+   <select data-k="field" aria-label="If field">${opts(FIELDS,r.field)}</select>
+   <select data-k="op" aria-label="Condition">${opts(OPS,r.op)}</select>
+   ${noVal?'':r.field==='stage'?`<select data-k="value" aria-label="Value">${opts(STAGES,r.value)}</select>`:r.field==='source'?`<select data-k="value" aria-label="Value">${opts(SOURCES,r.value)}</select>`:`<input data-k="value" value="${esc(r.value)}" aria-label="Value" placeholder="value">`}
+   <select data-k="action" aria-label="Then">${opts(ACTS,r.action)}</select>
+   ${argF}
+  </div></div>`;
+ }).join('')||`<div class="empty">${S.gotRules||mode==='local'?'No rules yet. Add the starter set or build your own.':'Loading rules…'}</div>`;
+}
+
+/* toast */
+let tt;
+function toast(m,undo){
+ $('tmsg').textContent=m;$('tundo').hidden=!undo;$('tundo').onclick=()=>{undo();$('toast').hidden=true};
+ $('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,undo?7000:4000);
+}
+
+/* capture */
+$('c-source').innerHTML=opts(SOURCES,'Website');
+$('d-source').innerHTML=opts(SOURCES);
+$('d-stage').innerHTML=opts(STAGES);
+const val=i=>$(i).value.trim();
+$('capture').addEventListener('submit',e=>{
+ e.preventDefault();
+ const l={id:uid(),name:val('c-name'),email:val('c-email'),phone:val('c-phone'),company:val('c-company'),source:$('c-source').value,service:val('c-service'),budget:val('c-budget')===''?'':+val('c-budget'),notes:val('c-notes'),stage:'New',tags:[],score:0,followUp:'',created:Date.now(),channel:'Manual',log:[{t:Date.now(),m:'Lead captured from '+$('c-source').value}]};
+ if(!l.name)return;
+ const before=l.log.length;run(l,'created');
+ saveLead(l);
+ const fired=l.log.length-before;
+ e.target.reset();$('c-source').value='Website';$('c-paste').value='';
+ toast(l.name+' captured'+(fired?', '+fired+' automation'+(fired>1?'s':'')+' ran':''));
+});
+
+/* AI fill */
+$('fillbtn').addEventListener('click',async()=>{
+ const txt=$('c-paste').value.trim();if(!txt||!sample)return;
+ const b=$('fillbtn');b.disabled=true;b.textContent='Reading…';
+ try{
+  const r=await sample.json('Extract one sales lead from the text below. Reply with JSON only, with keys: name, email, phone, company, service (what they need, short), budget (a number in dollars, or null), source (one of: '+SOURCES.join(', ')+'; pick the best guess, "Other" if unclear), notes (one sentence summary of context and urgency). Use "" when a value is unknown. Do not invent details.\n\nText:\n'+txt,{modelTier:'default'});
+  const map={name:'c-name',email:'c-email',phone:'c-phone',company:'c-company',service:'c-service',notes:'c-notes'};
+  let n=0;for(const k in map)if(r&&r[k]){$(map[k]).value=String(r[k]);n++}
+  if(r&&r.budget!=null&&r.budget!==''&&!isNaN(+r.budget)){$('c-budget').value=+r.budget;n++}
+  if(r&&SOURCES.includes(r.source))$('c-source').value=r.source;
+  toast(n?'Filled '+n+' fields. Check them, then capture.':'Could not find lead details in that text.');
+ }catch(e){toast(e.code==='rate_limited'?'Claude is busy, try again in a minute.':e.code==='not_granted'?'Claude access was not allowed.':'Could not read that: '+(e.message||e))}
+ b.disabled=false;b.textContent='Fill from text';
+});
+
+/* board + due clicks */
+$('q').addEventListener('input',renderBoard);
+document.addEventListener('click',e=>{
+ const c=e.target.closest('.card[data-id]');if(c)return openLead(c.dataset.id);
+ const o=e.target.closest('[data-open]');if(o)return openLead(o.dataset.open);
+ const d=e.target.closest('[data-done]');
+ if(d){const l=S.leads.find(x=>x.id===d.dataset.done);if(!l)return;const prev=copyLead(l);const n=copyLead(l);n.followUp=addDays(3);n.log.push({t:Date.now(),m:'Followed up, next follow-up '+nice(n.followUp)});saveLead(n);toast('Next follow-up with '+n.name+' on '+nice(n.followUp),()=>saveLead(prev));return}
+ const rd=e.target.closest('[data-rdel]');
+ if(rd){const r=S.rules.find(x=>x.id===rd.dataset.rdel);S.rules=S.rules.filter(x=>x.id!==rd.dataset.rdel);del('automations',rd.dataset.rdel);renderRules();if(r)toast('Rule deleted',()=>{saveRule(r);renderRules()})}
+});
+
+/* rules editing */
+function ruleEdit(e){
+ const w=e.target.closest('[data-r]');const k=e.target.dataset.k;if(!w||!k)return;
+ const r={...S.rules.find(x=>x.id===w.dataset.r)};if(!r.id)return;
+ r[k]=k==='on'?e.target.checked:e.target.value;
+ if(k==='field'){r.value=r.field==='stage'?'Proposal':r.field==='source'?'Referral':''}
+ if(k==='action'){r.arg=r.action==='stage'?'Contacted':r.action==='tag'?'':'1'}
+ saveRule(r);
+ if(e.type==='change'&&['on','field','op','action'].includes(k))renderRules();
+}
+$('rules').addEventListener('change',ruleEdit);
+let rt;$('rules').addEventListener('input',e=>{if(e.target.tagName==='INPUT'&&e.target.type!=='checkbox'){clearTimeout(rt);const ev={target:e.target,type:'input'};rt=setTimeout(()=>ruleEdit(ev),500)}});
+$('addrule').addEventListener('click',()=>{const max=Math.max(0,...S.rules.map(r=>r.order||0));saveRule({id:uid(),name:'New rule',trigger:'created',field:'any',op:'contains',value:'',action:'tag',arg:'',on:true,order:max+1});renderRules()});
+$('starter').addEventListener('click',()=>{STARTER.forEach((r,i)=>saveRule({...r,id:uid(),on:true,order:i+1}));renderRules();toast('7 starter rules added')});
+
+/* lead dialog */
+const dlg=$('dlg');
+function openLead(id){
+ const l=S.leads.find(x=>x.id===id);if(!l)return;S.open=id;
+ $('d-title').textContent=l.name;
+ for(const[k,i]of[['name','d-name'],['company','d-company'],['email','d-email'],['phone','d-phone'],['stage','d-stage'],['source','d-source'],['budget','d-budget'],['score','d-score'],['followUp','d-follow'],['service','d-service'],['notes','d-notes']])$(i).value=l[k]??'';
+ $('d-tags').value=(l.tags||[]).join(', ');
+ $('d-draft').hidden=true;$('d-draftout').value='';
+ drawLog(l);
+ dlg.showModal?dlg.showModal():dlg.setAttribute('open','');
+}
+function drawLog(l){$('d-log').innerHTML=[...(l.log||[])].reverse().map(x=>`<li>${esc(new Date(x.t).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}: ${esc(x.m)}</li>`).join('')}
+function closeDlg(){dlg.close?dlg.close():dlg.removeAttribute('open');S.open=null}
+$('d-close').addEventListener('click',closeDlg);
+$('dform').addEventListener('submit',e=>{
+ e.preventDefault();
+ const old=S.leads.find(x=>x.id===S.open);if(!old)return closeDlg();
+ let l=copyLead(old);
+ Object.assign(l,{name:val('d-name')||old.name,company:val('d-company'),email:val('d-email'),phone:val('d-phone'),source:$('d-source').value,budget:val('d-budget')===''?'':+val('d-budget'),score:+val('d-score')||0,followUp:$('d-follow').value,service:val('d-service'),notes:val('d-notes'),tags:val('d-tags').split(',').map(s=>s.trim()).filter(Boolean)});
+ l=setStage(l,$('d-stage').value);
+ if(JSON.stringify(l)!==JSON.stringify(old)){l.log.push({t:Date.now(),m:'Edited'});saveLead(l);toast('Saved '+l.name,()=>saveLead(old))}
+ closeDlg();
+});
+$('d-rerun').addEventListener('click',()=>{
+ const old=S.leads.find(x=>x.id===S.open);if(!old)return;
+ const l=copyLead(old);const n=l.log.length;run(l,'created');
+ const f=l.log.length-n;
+ if(f){saveLead(l);drawLog(l);$('d-tags').value=l.tags.join(', ');$('d-score').value=l.score;$('d-follow').value=l.followUp;$('d-stage').value=l.stage}
+ toast(f?f+' automation'+(f>1?'s':'')+' ran':'No rule changed anything');
+});
+$('d-del').addEventListener('click',()=>{
+ const old=S.leads.find(x=>x.id===S.open);if(!old)return;
+ S.leads=S.leads.filter(x=>x.id!==old.id);del('leads',old.id);closeDlg();render();
+ toast(old.name+' deleted',()=>saveLead(old));
+});
+$('d-draftbtn').addEventListener('click',async()=>{
+ const l=S.leads.find(x=>x.id===S.open);if(!l||!sample)return;
+ const b=$('d-draftbtn'),out=$('d-draftout');b.disabled=true;$('d-draft').hidden=false;out.value='Thinking…';
+ const info={name:l.name,company:l.company,need:l.service,budget:l.budget,source:l.source,stage:l.stage,notes:l.notes,recent_activity:(l.log||[]).slice(-4).map(x=>x.m)};
+ try{
+  const r=await sample('You are helping a freelance CRM and automation consultant follow up with a sales lead. Write a short, warm, confident follow-up email (under 130 words) that fits the lead\'s stage, refers to what they need, and ends with one clear next step, such as a 20-minute call. Start with "Subject: ..." on the first line, then a blank line, then the body. Sign off as "Your name". No other placeholders, no invented facts.\n\nLead:\n'+JSON.stringify(info),{modelTier:'default',onText:({text})=>{out.value=text}});
+  out.value=r.text;
+ }catch(e){out.value=e.text||'';toast(e.code==='rate_limited'?'Claude is busy, try again in a minute.':'Could not draft: '+(e.message||e))}
+ b.disabled=false;
+});
+$('d-copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('d-draftout').value);toast('Email copied')}catch{$('d-draftout').select();toast('Select all and copy the text')}});
+
+/* export */
+const COLS=[['Name','name'],['Captured via','channel'],['Email','email'],['Phone','phone'],['Company','company'],['Source','source'],['Need','service'],['Budget','budget'],['Stage','stage'],['Score','score'],['Tags','tags'],['Follow-up','followUp'],['Notes','notes'],['Created','created']];
+const cell=(l,k)=>k==='tags'?(l.tags||[]).join('; '):k==='created'?ymd(new Date(l.created)):l[k]??'';
+function csv(){return[COLS.map(c=>c[0]).join(','),...S.leads.map(l=>COLS.map(([,k])=>'"'+String(cell(l,k)).replace(/"/g,'""')+'"').join(','))].join('\n')}
+$('exportbtn').addEventListener('click',async()=>{
+ if(!S.leads.length)return toast('No leads to export yet');
+ const data=csv();
+ if(dl){try{await dl.save({filename:'leads-'+today()+'.csv',data});return}catch(e){}}
+ try{await navigator.clipboard.writeText(data);toast('CSV copied, paste it into a sheet')}catch{toast('Export is not available in this view')}
+});
+addEventListener('claude:export',e=>e.detail.setRows('#board',S.leads.map(l=>Object.fromEntries(COLS.map(([h,k])=>[h,String(cell(l,k))])))));
+
+/* web form import (Google Form -> Google Sheet) */
+let mcp=null,F={},gotSet=false,busy=false,autoDone=false;
+const SHEETS='Google Sheets';
+const sheetId=u=>{const m=String(u).match(/\/d\/([A-Za-z0-9_-]{20,})/);return m?m[1]:/^[A-Za-z0-9_-]{20,}$/.test(u.trim())?u.trim():''};
+function saveF(){F={...F,id:'form'};put('settings',F)}
+function rowsFrom(res){
+ const ok=p=>p&&Array.isArray(p.values)?p.values:Array.isArray(p)&&Array.isArray(p[0])?p:null;
+ let v=ok(res&&res.payload);if(v)return v;
+ if(res&&typeof res.payload==='object'&&res.payload&&!res.payload.values&&res.payload.range)return[];
+ for(const c of(res&&res.content)||[])if(c.type==='text'){try{const j=JSON.parse(c.text);v=ok(j);if(v)return v;if(j&&j.range&&!j.values)return[]}catch{}}
+ return null;
+}
+function mapHead(h){
+ const H=h.map(x=>String(x||'').toLowerCase()),used=new Set(),m={};
+ const pick=(k,re)=>{const i=H.findIndex((x,j)=>!used.has(j)&&re.test(x));m[k]=i;if(i>=0)used.add(i)};
+ pick('time',/timestamp/);pick('email',/e-?mail/);pick('phone',/phone|mobile|whatsapp/);pick('company',/company|business|organi[sz]ation|brand/);
+ pick('budget',/budget/);pick('src',/hear|source|find (me|us)|referr/);pick('need',/need|help|service|project|looking for/);
+ pick('notes',/anything|message|notes?|details|comment|tell/);pick('name',/name/);
+ return m;
+}
+const num=s=>{const m=String(s).replace(/[, ]/g,'').match(/(\d+(?:\.\d+)?)(k)?/i);return m?Math.round(+m[1]*(m[2]?1000:1)):''};
+function errText(e){
+ const c=e&&e.code;
+ if(c==='needs_reauth')return'Google Sheets needs you to sign in again: reconnect it in your claude.ai connector settings.';
+ if(c==='server_not_connected'||c==='not_in_manifest')return'The Google Sheets connector is not connected. Connect it in your claude.ai connector settings, then reload.';
+ if(c==='capability_disabled'||c==='blocked_by_policy')return'Your account does not allow this page to use Google Sheets.';
+ if(c==='rate_limited')return'Google is busy. Try again in a minute.';
+ return(e&&e.message)||'Could not read the sheet.';
+}
+async function checkForm(manual){
+ if(!mcp||!F.sheetId||busy)return;
+ busy=true;autoDone=true;$('wf-check').disabled=true;$('wf-status').textContent='Checking the sheet…';
+ try{
+  const res=await mcp.callTool(SHEETS,'get_values',{spreadsheetId:F.sheetId,range:'A1:Z5000'},{cache:false});
+  const rows=rowsFrom(res);
+  if(!rows)throw{message:'Google Sheets answered in a way this page could not read.'};
+  const[head=[],...body]=rows;
+  let added=0;
+  if(body.length){
+   const m=mapHead(head);
+   if(m.name<0&&m.email<0)throw{message:'No name or email column found in the first row of the sheet. Check the question titles.'};
+   const keys=new Set(S.leads.map(l=>l.formKey).filter(Boolean));
+   const start=Math.min(+F.lastRow||0,body.length);
+   for(let i=start;i<body.length;i++){
+    const r=body[i],g=k=>m[k]>=0?String(r[m[k]]??'').trim():'';
+    if(!g('name')&&!g('email'))continue;
+    const key=[g('time'),g('email'),g('name')].join('|');
+    if(keys.has(key))continue;keys.add(key);
+    const sv=g('src').toLowerCase();
+    const source=!sv?'Website':SOURCES.find(s=>sv.includes(s.toLowerCase().split(' ')[0]))||'Other';
+    const l={id:uid(),name:g('name')||g('email'),email:g('email'),phone:g('phone'),company:g('company'),source,service:g('need'),budget:num(g('budget')),notes:g('notes'),stage:'New',tags:['web form'],score:0,followUp:'',created:Date.now(),channel:'Web form',formKey:key,
+     log:[{t:Date.now(),m:'Lead captured from web form'+(g('time')?', submitted '+g('time'):'')}]};
+    run(l,'created');saveLead(l);added++;
+   }
+  }
+  F={...F,lastRow:body.length,lastCheck:Date.now(),lastAdded:added,error:''};saveF();
+  if(manual||added)toast(added?added+' new form lead'+(added>1?'s':'')+' imported':'No new form responses');
+ }catch(e){F={...F,error:errText(e),lastCheck:Date.now()};if(manual)toast(F.error)}
+ busy=false;renderWF();
+}
+function renderWF(){
+ const st=$('wf-status'),id=F.sheetId;
+ st.className='wfst'+(F.error?' err':'');
+ if(mode==='local'||(mode==='db'&&!mcp&&gotSet))st.textContent='Needs the Google Sheets connector. Open this page on claude.ai with Google Sheets connected and allow it when asked.';
+ else if(!gotSet)st.textContent='Connecting…';
+ else if(!id)st.textContent='No form connected yet. Follow the setup steps below, then paste the responses sheet link.';
+ else st.textContent=F.error?F.error:'Connected. '+(F.lastCheck?'Last checked '+new Date(F.lastCheck).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+(F.lastAdded?', '+F.lastAdded+' new lead'+(F.lastAdded>1?'s':'')+' imported.':', nothing new.'):'Not checked yet.')+' '+(+F.lastRow||0)+' responses in the sheet so far.';
+ $('wf-check').disabled=!mcp||!id||busy;
+ const a=$('wf-open');a.hidden=!id;if(id)a.href='https://docs.google.com/spreadsheets/d/'+encodeURIComponent(id)+'/edit';
+}
+function tryAuto(){if(!autoDone&&mcp&&gotSet&&S.gotLeads&&F.sheetId){autoDone=true;checkForm(false)}}
+$('wf-form').addEventListener('submit',e=>{
+ e.preventDefault();const id=sheetId($('wf-url').value);
+ if(!id)return toast('That does not look like a Google Sheet link');
+ F={...F,sheetId:id,lastRow:id===F.sheetId?F.lastRow:0,error:'',lastCheck:0,lastAdded:0};saveF();$('wf-url').value='';renderWF();
+ if(mcp)checkForm(true);else toast('Sheet saved. Imports start once Google Sheets is connected.');
+});
+$('wf-check').addEventListener('click',()=>checkForm(true));
+setInterval(()=>{if(document.visibilityState==='visible')checkForm(false)},5*60*1000);
+
+/* boot */
+function banner(m){$('banner').textContent=m||'';$('banner').hidden=!m}
+render();renderRules();renderWF();
+const slow=setTimeout(()=>{if(!S.gotLeads)banner('Still connecting to your saved leads… you can keep capturing.')},10000);
+(async()=>{
+ const C=window.claude;
+ if(!C||!C.use){mode='local';banner('Saving is off in this view. Open the page on claude.ai to keep your leads.');renderRules();renderWF();return}
+ C.use('sample').then(s=>{sample=s;$('pastebox').hidden=!s;$('d-draftbtn').hidden=!s}).catch(()=>{});
+ C.use('downloads').then(d=>{dl=d}).catch(()=>{});
+ try{db=await C.use('db')}catch{db=null}
+ if(!db){mode='local';clearTimeout(slow);banner('Saving is off in this view (sign in on claude.ai). Leads stay until you close the page.');renderRules();renderWF();return}
+ C.use('mcp').then(m=>{mcp=m;renderWF();tryAuto()}).catch(()=>{});
+ mode='db';
+ const queued=[...pend.entries()];pend.clear();
+ for(const[p,obj]of queued)put(p.split('/')[0],obj);
+ db.collection('leads').onSnapshot(s=>{
+  const local=new Map(queued.filter(([p])=>p.startsWith('leads/')).map(([,o])=>[o.id,o]));
+  S.leads=s.docs.map(d=>({...d.data(),id:d.id,tags:[...(d.data().tags||[])],log:[...(d.data().log||[])]}));
+  for(const[id,o]of local)if(!S.leads.some(l=>l.id===id))S.leads.push(o);
+  if(!s.metadata||!s.metadata.fromCache){S.gotLeads=true;clearTimeout(slow);banner('')}
+  render();tryAuto();
+  if(S.open&&!S.leads.some(l=>l.id===S.open))closeDlg();
+ },e=>banner('Could not load your leads: '+(e.message||e)));
+ db.collection('automations').onSnapshot(s=>{
+  S.rules=s.docs.map(d=>({...d.data(),id:d.id}));
+  if(!s.metadata||!s.metadata.fromCache)S.gotRules=true;
+  if(!$('rules').contains(document.activeElement))renderRules();
+ },e=>banner('Could not load your automations: '+(e.message||e)));
+ db.collection('settings').onSnapshot(s=>{
+  const d=s.docs.find(x=>x.id==='form');if(d)F={...d.data()};
+  if(!s.metadata||!s.metadata.fromCache)gotSet=true;
+  renderWF();tryAuto();
+ },e=>{gotSet=true;F.error='Could not load form settings: '+(e.message||e);renderWF()});
+})();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#capture input,#capture textarea,#capture select,#c-paste,#wf-url').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
